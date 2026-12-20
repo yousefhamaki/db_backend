@@ -9,6 +9,7 @@ const devicesRoutes = require('./routes/devices.routes');
 const preferencesRoutes = require('./routes/preferences.routes');
 const authenticate = require('./middleware/authenticate');
 const { QueryHistoryRoute } = require('./routes/queryHistory.route');
+const { PasswordResetRoute } = require('./routes/passwordReset.route');
 const { ErrorHandlerMiddleware } = require('./middleware/errorHandler.middleware');
 const { QUERY_HISTORY } = require('./constants/queryHistory.constants');
 
@@ -24,6 +25,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', new PasswordResetRoute().router);
 app.use('/api/connections', connectionsRoutes);
 app.use('/api/devices', devicesRoutes);
 app.use('/api/preferences', preferencesRoutes);
