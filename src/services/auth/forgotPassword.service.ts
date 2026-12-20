@@ -28,10 +28,22 @@ export class ForgotPasswordService implements IService<ForgotPasswordRequestDto,
         this.hasher.hash(`${user.userId}:${code}`),
         PASSWORD_RESET.CODE_TTL_MINUTES
       );
-      await this.mailer.sendResetCode(user.userName, code);
+      await this.sendQuietly(user.userName, code);
     }
 
     return new MessageDto(PASSWORD_RESET.FORGOT_PASSWORD_MESSAGE);
+  }
+
+  /**
+   * A failed send is logged but not shown to the caller: an error only for existing accounts would reveal
+   * which emails are registered. The user can ask for a new code once the cooldown is over.
+   */
+  private async sendQuietly(to: string, code: string): Promise<void> {
+    try {
+      await this.mailer.sendResetCode(to, code);
+    } catch (error) {
+      console.error('[password-reset] failed to send the reset code:', error instanceof Error ? error.message : error);
+    }
   }
 
   private isCoolingDown(userId: number): Promise<boolean> {

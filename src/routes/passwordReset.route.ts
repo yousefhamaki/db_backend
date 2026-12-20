@@ -4,7 +4,7 @@ import authenticate from '../middleware/authenticate';
 import { ValidationMiddleware } from '../middleware/validation.middleware';
 import { OraclePasswordResetModel } from '../models/passwordReset.model';
 import { BcryptPasswordHasher } from '../traits/bcryptPasswordHasher.trait';
-import { ConsoleResetCodeMailer } from '../traits/consoleResetCodeMailer.trait';
+import { ResetCodeMailerFactory } from '../traits/resetCodeMailerFactory.trait';
 import { CryptoResetSecretGenerator } from '../traits/resetSecretGenerator.trait';
 import { Sha256SecretHasher } from '../traits/sha256SecretHasher.trait';
 import { ForgotPasswordService } from '../services/auth/forgotPassword.service';
@@ -68,7 +68,7 @@ export class PasswordResetRoute {
     const secrets = new CryptoResetSecretGenerator();
     const secretHasher = new Sha256SecretHasher();
     const passwordHasher = new BcryptPasswordHasher();
-    const mailer = new ConsoleResetCodeMailer();
+    const mailer = ResetCodeMailerFactory.create();
 
     /**
      * @openapi
@@ -79,7 +79,7 @@ export class PasswordResetRoute {
      *     description: >
      *       Step 1 of 3. Always answers 200 with the same message, whether or not the email has an account.
      *       The code is valid for 10 minutes. Asking again within 60 seconds sends nothing new; a new code replaces the old one.
-     *       Until an email provider is wired up, the code is written to the server log.
+     *       The code is emailed through Brevo; without Brevo settings it is only written to the server log.
      *     requestBody:
      *       required: true
      *       content:

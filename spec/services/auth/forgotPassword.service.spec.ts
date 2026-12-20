@@ -65,6 +65,18 @@ describe('ForgotPasswordService', () => {
     expect(mailer.sendResetCode).not.toHaveBeenCalled();
   });
 
+  it('still answers with the generic message when sending the email fails, and logs the failure without the code', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    mailer.sendResetCode.mockRejectedValue(new Error('brevo down'));
+
+    const result = await service.use({ userName: 'a@b.com' });
+
+    expect(result.message).toBe(PASSWORD_RESET.FORGOT_PASSWORD_MESSAGE);
+    expect(error).toHaveBeenCalledWith('[password-reset] failed to send the reset code:', 'brevo down');
+    expect(JSON.stringify(error.mock.calls)).not.toContain('123456');
+    error.mockRestore();
+  });
+
   it('does not email when storing the code fails', async () => {
     model.createReset.mockRejectedValue(new Error('db down'));
 
